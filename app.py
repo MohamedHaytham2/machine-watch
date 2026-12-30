@@ -60,12 +60,15 @@ def predict(raw):
     X = pd.DataFrame([[feats[f] for f in FEATURES]], columns=FEATURES)
     proba = float(MODEL.predict_proba(X)[0, 1])
     if proba >= 0.5:
-        level, ar = "danger", "خطر: الماكينة على وشك التعطل"
+        level = "danger"
+        ar, en = "خطر: الماكينة على وشك التعطل", "At risk: the machine is about to fail"
     elif proba >= 0.15:
-        level, ar = "warn", "تحذير: راقب الماكينة عن قرب"
+        level = "warn"
+        ar, en = "تحذير: راقب الماكينة عن قرب", "Warning: watch the machine closely"
     else:
-        level, ar = "ok", "سليمة: القراءات في المدى الآمن"
-    return {"proba": round(proba, 4), "level": level, "label_ar": ar, "features": feats}
+        level = "ok"
+        ar, en = "سليمة: القراءات في المدى الآمن", "Healthy: readings in the safe range"
+    return {"proba": round(proba, 4), "level": level, "label_ar": ar, "label_en": en, "features": feats}
 
 
 class Handler(SimpleHTTPRequestHandler):

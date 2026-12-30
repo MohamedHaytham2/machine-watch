@@ -1,64 +1,70 @@
-# مرصد · متابعة حالة الماكينة
+# Machine Watch · condition from sensor readings
 
-لوحة صغيرة بتقرا قراءات حساسات ماكينة (حرارة، سرعة دوران، عزم، تآكل القطعة) وبتقول لك احتمال إنها تتعطل قبل ما تتعطل فعلاً، باحتمال ظاهر ومؤشرات على الشاشة.
+A small dashboard that reads a machine's sensor values (air and process temperature, rotational speed, torque, tool wear) and says how likely it is to fail before it stops, with the probability in plain sight and the readings that moved it.
 
-## طريقة التشغيل
+English by default, with an **EN / العربية** switch in the header. Arabic mirrors the whole page to right-to-left with the same content, not a stub.
+
+## Run it
 
 ```bash
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-بعدها افتح `http://127.0.0.1:8000`. على ويندوز: دوس على `run_windows.bat`.
+Then open `http://127.0.0.1:8000`. On Windows, double-click `run_windows.bat`.
 
-المستودع جاهز يشتغل من غير أي تدريب مسبق: `model.joblib` و`held_out_sample.csv` متضمنين. كل الملفات في جذر المستودع، والخط Tajawal مدمج داخل `style.css` كـ base64 عشان الصفحة تشتغل من غير أي ملفات خارجية. لو عايز تعيد الأرقام من الأول:
+The repo runs with no training step: `model.joblib` and `held_out_sample.csv` are included. Everything sits at the repo root, and the Tajawal family is embedded in `style.css` as base64 so the page works with no external files. To reproduce the numbers from scratch:
 
 ```bash
-python download.py        # ينزّل بيانات AI4I 2020 من UCI (لو مش موجودة)
-python train.py           # يطبع المقاييس ويكتب results.json وmodel.joblib
+python download.py        # downloads the AI4I 2020 data from UCI if it is missing
+python train.py           # prints the metrics, writes results.json and model.joblib
 python -m unittest test_app
 ```
 
-## النتيجة المقاسة
+## The measured result
 
-البيانات 10,000 صف فيها 339 عطل حقيقي (3.39%). اتقسمت 75% تدريب و25% اختبار، والاختبار فيه 85 عطل. الموديل HistGradientBoostingClassifier مع 5-fold cross validation على جزء التدريب.
+The data is 10,000 rows with 339 real failures (3.39%), split 75% train and 25% test, with 85 failures in the test half. The model is a HistGradientBoostingClassifier with 5-fold cross validation on the training part.
 
-| المقياس | القيمة |
+| Metric | Value |
 | --- | --- |
-| average precision على الاختبار | 0.873 |
+| average precision on the test set | 0.873 |
 | cross validation average precision | 0.859 ± 0.045 |
 | ROC AUC | 0.982 |
-| recall عند دقة 80% | 0.859 |
-| confusion matrix عند 0.5 | 2378 TN · 37 FP · 11 FN · 74 TP |
+| recall at 80% precision | 0.859 |
+| confusion matrix at 0.5 | 2378 TN · 37 FP · 11 FN · 74 TP |
 
-يعني من 85 عطل في الاختبار، الموديل لقى 74 وساب 11. ومن 2415 صف سليم، نبّه غلط على 37 بس. أهم القراءات عنده: سرعة الدوران، فرق الحرارة بين العملية والهواء، الإجهاد (تآكل × عزم)، القدرة، تآكل القطعة.
+Out of 85 failures in the test set the model caught 74 and missed 11, and out of 2415 healthy rows it raised 37 false alarms. Its most important readings are rotational speed, the temperature difference between process and air, strain (wear × torque), power, and tool wear.
 
-## الحدود
+## Limits
 
-- البيانات نفسها فيها عيوب: معظم الأعطال فيها متعلقة بالتآكل والسرعة، فالموديل قوي في النمط ده ومش مضمون على ماكينات تتعطل لأسباب تانية.
-- البيانات مش من ماكينة حقيقية متابَعة على مدى شهور، دي قراءات مجمّعة، فمفيش بُعد زمني: الموديل بيقيّم لحظة واحدة ومش بيتوقع بعد كام ساعة بالظبط.
-- دقة 80% معناها إن كل 5 إنذارات فيهم واحد غلط، وده مقصود: الإنذار الغلط أرخص من عطل فات.
-- الأرقام من تقسيمة واحدة بسييد ثابت (42). التقسيمات التانية بتدي average precision بين 0.81 و0.90 حسب الـ cross validation.
-- اللوحة بتعرض بيانات محفوظة من مجموعة الاختبار، مش اتصال مباشر بحساسات.
+- The data itself has quirks: most failures in it are tied to wear and speed, so the model is strong on that pattern and not guaranteed on machines that fail for other reasons.
+- The data is not one machine followed over months, it is a collection of readings, so there is no time dimension: the model scores one moment and cannot say how many hours are left.
+- 80% precision means one in five alarms is wrong, on purpose: a false alarm is cheaper than a missed failure.
+- The numbers come from one split with a fixed seed (42). Other splits give average precision between 0.81 and 0.90 by cross validation.
+- The dashboard shows stored rows from the test set, not a live connection to sensors.
 
-## لو حد سألك في مقابلة
+## If someone asks you about it in an interview
 
-**إيه المشكلة؟** الماكينة اللي تتعطل من غير تحذير بتوقف خط إنتاج كامل. لو عندك قراءات حساسات، ممكن تنبّه قبلها.
+**What is the problem?** A machine that fails without warning stops a whole production line. With sensor readings you can warn before it happens.
 
-**إيه اللي عملته؟** بنيت موديل تصنيف بيتعلم من 10 آلاف قراءة، وطلّعت منه لوحة بتشوف فيها الاحتمال بيتحرك مع كل مؤشر.
+**What did you build?** A classifier trained on 10,000 readings, and a dashboard where you can watch the probability move as you move a slider.
 
-**ليه average precision مش accuracy؟** لأن الأعطال 3.4% بس. موديل يقول "كله سليم" دايمًا هيجيب accuracy 96.6% ومش هينفع. average precision بتحسب أداء الموديل على الحالة النادرة اللي يهمنا نلقطها.
+**Why average precision and not accuracy?** Because failures are only 3.4%. A model that always says "healthy" scores 96.6% accuracy and is useless. Average precision measures how the model does on the rare case we care about catching.
 
-**إيه أهم feature؟** سرعة الدوران وفرق الحرارة، وبعدهم الإجهاد (تآكل × عزم). حسبتهم بـ permutation importance على مجموعة الاختبار، مش من الموديل نفسه.
+**Which feature matters most?** Rotational speed and the temperature difference, then strain (wear × torque). Measured with permutation importance on the test set, not read off the model.
 
-**إزاي عايز أختبره؟** حرّك تآكل القطعة لـ 240 دقيقة وسيب السرعة 1500: الاحتمال يطلع لحد 29.7% وتحذير. غيّر النوع لـ L وارفع السرعة لـ 2800 مع عزم 60: يوصل 99.96% وخطر.
+**How would you test it by hand?** Set tool wear to 240 minutes and leave the speed at 1500: the probability climbs to about 29.7% and it warns. Change the quality type to L, raise the speed to 2800 with a torque of 60: it reaches 99.96% and calls it at risk.
 
-**إيه اللي كان صعب؟** إن الموديل يبقى حساس للعطل من غير ما يولّع إنذارات كتير. استخدمت class_weight="balanced" وقست recall عند دقة 80% بدل ما أخد 0.5 كحد وحيد.
+**What was hard?** Keeping the model sensitive to failures without flooding the screen with alarms. I used `class_weight="balanced"` and measured recall at 80% precision instead of taking 0.5 as the only threshold.
 
-**إيه اللي هتعمله بعد كده؟** بيانات فيها بُعد زمني (تاريخ كل قراءة) عشان أتوقع العطل قبلها بكام ساعة، مش بس احتمالها.
+**What next?** Data with a time dimension (a timestamp per reading) so I can predict how many hours before the failure, not just whether it is likely.
 
-## المصادر
+## Sources
 
-- بيانات: [AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset)، UCI Machine Learning Repository، رخصة CC BY 4.0.
-- الخط: Tajawal، رخصة SIL Open Font License، ملف الرخصة في `OFL.txt`.
-- الكود كله مكتوب من الصفر في المشروع ده.
+- Data: [AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset), UCI Machine Learning Repository, CC BY 4.0.
+- Font: Tajawal, SIL Open Font License, licence file in `OFL.txt`.
+- All the code here is written from scratch.
+
+---
+
+**Mohamed Haytham · MH©2027**

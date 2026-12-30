@@ -85,3 +85,10 @@ footer{color:var(--muted);font-size:.78rem;text-align:center;padding:1rem 0 2rem
   .top{flex-wrap:wrap}
   .brand h1{font-size:1.4rem}
 }
+
+/* language switch */
+.langs { display: flex; gap: 6px; margin-inline-start: auto; margin-inline-end: 14px; }
+.langs button { font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .04em; cursor: pointer;
+  color: #C9D3D0; background: transparent; border: 1px solid #35424A; border-radius: 8px; padding: 5px 10px; }
+.langs button:hover { color: #EAF2EF; border-color: #55666F; }
+.langs button.on { color: #0E1418; background: #EAF2EF; border-color: #EAF2EF; }

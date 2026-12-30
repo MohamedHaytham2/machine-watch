@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Watch · condition from sensor readings</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26"><path d="M4 22 L11 22 L14 10 L18 26 L21 16 L28 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </span>
+    <div>
+      <h1 data-i18n="brand">Machine Watch</h1>
+      <p data-i18n="tagline">Machine condition from sensor readings</p>
+    </div>
+  </div>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-lang="en" class="on">EN</button>
+    <button type="button" data-lang="ar">العربية</button>
+  </div>
+  <div class="chip" data-i18n="chip">AI4I 2020 data · UCI</div>
+</header>
+
+<main>
+  <section class="panel controls">
+    <h2 data-i18n="sensors_title">Sensor readings</h2>
+    <p class="hint" data-i18n="sensors_hint">Move any slider and the probability updates instantly.</p>
+
+    <label class="field">
+      <span><span data-i18n="air_temp">Air temperature</span> <b id="v-air">300.0</b> <i data-i18n="unit_k">K</i></span>
+      <input type="range" id="air_temp" min="295" max="305" step="0.1" value="300">
+    </label>
+    <label class="field">
+      <span><span data-i18n="process_temp">Process temperature</span> <b id="v-process">310.0</b> <i data-i18n="unit_k">K</i></span>
+      <input type="range" id="process_temp" min="305" max="315" step="0.1" value="310">
+    </label>
+    <label class="field">
+      <span><span data-i18n="rpm">Rotational speed</span> <b id="v-rpm">1500</b> <i data-i18n="unit_rpm">rpm</i></span>
+      <input type="range" id="rpm" min="1168" max="2886" step="1" value="1500">
+    </label>
+    <label class="field">
+      <span><span data-i18n="torque">Torque</span> <b id="v-torque">40.0</b> <i data-i18n="unit_torque">N·m</i></span>
+      <input type="range" id="torque" min="3.8" max="76.6" step="0.1" value="40">
+    </label>
+    <label class="field">
+      <span><span data-i18n="wear">Tool wear</span> <b id="v-wear">60</b> <i data-i18n="unit_wear">min</i></span>
+      <input type="range" id="tool_wear" min="0" max="253" step="1" value="60">
+    </label>
+
+    <div class="row">
+      <div class="seg" role="group" aria-label="Quality type">
+        <button type="button" data-type="L">L</button>
+        <button type="button" data-type="M" class="on">M</button>
+        <button type="button" data-type="H">H</button>
+      </div>
+      <button type="button" class="ghost" id="random" data-i18n="random">Random real row</button>
+    </div>
+  </section>
+
+  <section class="panel verdict" id="verdict">
+    <h2 data-i18n="verdict_title">Failure probability</h2>
+    <div class="gauge">
+      <svg viewBox="0 0 200 120" width="240" height="144" aria-hidden="true">
+        <path class="track" d="M18 108 A82 82 0 0 1 182 108" fill="none" stroke-width="14" stroke-linecap="round"/>
+        <path class="fill" id="arc" d="M18 108 A82 82 0 0 1 182 108" fill="none" stroke-width="14" stroke-linecap="round"/>
+      </svg>
+      <div class="num"><b id="pct">0.0</b><span>%</span></div>
+    </div>
+    <p class="label" id="label" data-i18n="label_ok">Healthy: readings in the safe range</p>
+    <p class="small" data-i18n="verdict_small">The call is at 50%: above that the machine is at risk.</p>
+  </section>
+
+  <section class="panel stats">
+    <h2 data-i18n="stats_title">The model on data it never saw</h2>
+    <div class="grid">
+      <div><b id="s-ap">0.873</b><span>average precision</span></div>
+      <div><b id="s-auc">0.982</b><span>ROC AUC</span></div>
+      <div><b id="s-rec">0.859</b><span data-i18n="s_rec">recall at 80% precision</span></div>
+      <div><b id="s-rows">10000</b><span data-i18n="s_rows">rows in the data</span></div>
+    </div>
+    <h3 data-i18n="top_features">Most important readings</h3>
+    <ul class="bars" id="bars"></ul>
+  </section>
+
+  <section class="panel table">
+    <h2 data-i18n="table_title">Top 14 riskiest rows from the test set</h2>
+    <p class="hint" data-i18n="table_hint">The last column is the truth from the data, not the model's guess.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th data-i18n="th_speed">speed</th>
+            <th data-i18n="th_torque">torque</th>
+            <th data-i18n="th_wear">wear</th>
+            <th data-i18n="th_diff">temp diff</th>
+            <th data-i18n="th_power">power</th>
+            <th data-i18n="th_proba">probability</th>
+            <th data-i18n="th_failure">actual failure</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer data-i18n="footer">Rebuilt from an idea, all the code new · UCI AI4I 2020 data · MH©2027</footer>
+<script src="app.js"></script>
+</body>
+</html>
