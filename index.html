@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرصد · متابعة حالة الماكينة</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26"><path d="M4 22 L11 22 L14 10 L18 26 L21 16 L28 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </span>
+    <div>
+      <h1>مرصد</h1>
+      <p>متابعة حالة الماكينة من قراءات الحساسات</p>
+    </div>
+  </div>
+  <div class="chip">بيانات AI4I 2020 · UCI</div>
+</header>
+
+<main>
+  <section class="panel controls">
+    <h2>قراءات الحساسات</h2>
+    <p class="hint">حرّك أي مؤشر، والاحتمال يتحدث فورًا.</p>
+
+    <label class="field">
+      <span>حرارة الهواء <b id="v-air">300.0</b> K</span>
+      <input type="range" id="air_temp" min="295" max="305" step="0.1" value="300">
+    </label>
+    <label class="field">
+      <span>حرارة العملية <b id="v-process">310.0</b> K</span>
+      <input type="range" id="process_temp" min="305" max="315" step="0.1" value="310">
+    </label>
+    <label class="field">
+      <span>سرعة الدوران <b id="v-rpm">1500</b> دورة/د</span>
+      <input type="range" id="rpm" min="1168" max="2886" step="1" value="1500">
+    </label>
+    <label class="field">
+      <span>العزم <b id="v-torque">40.0</b> نيوتن·م</span>
+      <input type="range" id="torque" min="3.8" max="76.6" step="0.1" value="40">
+    </label>
+    <label class="field">
+      <span>تآكل القطعة <b id="v-wear">60</b> دقيقة</span>
+      <input type="range" id="tool_wear" min="0" max="253" step="1" value="60">
+    </label>
+
+    <div class="row">
+      <div class="seg" role="group" aria-label="نوع الجودة">
+        <button type="button" data-type="L">L</button>
+        <button type="button" data-type="M" class="on">M</button>
+        <button type="button" data-type="H">H</button>
+      </div>
+      <button type="button" class="ghost" id="random">صف حقيقي عشوائي</button>
+    </div>
+  </section>
+
+  <section class="panel verdict" id="verdict">
+    <h2>احتمال التعطل</h2>
+    <div class="gauge">
+      <svg viewBox="0 0 200 120" width="240" height="144" aria-hidden="true">
+        <path class="track" d="M18 108 A82 82 0 0 1 182 108" fill="none" stroke-width="14" stroke-linecap="round"/>
+        <path class="fill" id="arc" d="M18 108 A82 82 0 0 1 182 108" fill="none" stroke-width="14" stroke-linecap="round"/>
+      </svg>
+      <div class="num"><b id="pct">0.0</b><span>%</span></div>
+    </div>
+    <p class="label" id="label">سليمة: القراءات في المدى الآمن</p>
+    <p class="small">القرار عند 50%: فوقها تعتبر الماكينة في خطر.</p>
+  </section>
+
+  <section class="panel stats">
+    <h2>الموديل على بيانات لم يرها</h2>
+    <div class="grid">
+      <div><b id="s-ap">0.873</b><span>average precision</span></div>
+      <div><b id="s-auc">0.982</b><span>ROC AUC</span></div>
+      <div><b id="s-rec">0.859</b><span>recall عند دقة 80%</span></div>
+      <div><b id="s-rows">10000</b><span>صف في البيانات</span></div>
+    </div>
+    <h3>أهم القراءات</h3>
+    <ul class="bars" id="bars"></ul>
+  </section>
+
+  <section class="panel table">
+    <h2>أعلى 14 صف خطرًا من مجموعة الاختبار</h2>
+    <p class="hint">العمود الأخير هو الحقيقة من البيانات، مش توقع الموديل.</p>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>#</th><th>سرعة</th><th>عزم</th><th>تآكل</th><th>فرق الحرارة</th><th>القدرة</th><th>الاحتمال</th><th>عطل فعلي</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>مشروع من إعادة بناء فكرة، الكود كله جديد · بيانات UCI AI4I 2020 · MH©2027</footer>
+<script src="app.js"></script>
+</body>
+</html>

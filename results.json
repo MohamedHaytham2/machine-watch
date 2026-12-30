@@ -1,0 +1,45 @@
+{
+  "rows": 10000,
+  "failures": 339,
+  "failure_rate": 0.0339,
+  "train_rows": 7500,
+  "test_rows": 2500,
+  "test_failures": 85,
+  "cv_average_precision_mean": 0.859,
+  "cv_average_precision_std": 0.045,
+  "test_average_precision": 0.873,
+  "test_roc_auc": 0.982,
+  "recall_at_80pct_precision": 0.859,
+  "confusion_matrix": {
+    "tn": 2378,
+    "fp": 37,
+    "fn": 11,
+    "tp": 74
+  },
+  "top_features": [
+    {
+      "feature": "rpm",
+      "importance": 0.4018
+    },
+    {
+      "feature": "temp_diff",
+      "importance": 0.3448
+    },
+    {
+      "feature": "strain",
+      "importance": 0.1872
+    },
+    {
+      "feature": "power",
+      "importance": 0.1459
+    },
+    {
+      "feature": "tool_wear",
+      "importance": 0.0602
+    },
+    {
+      "feature": "air_temp",
+      "importance": 0.0333
+    }
+  ]
+}
